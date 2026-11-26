@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Zajęć Grupy The Rojbers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Dekoracyjne elementy tła: gwiazdy, nuty, reflektory -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="decor decor-1">&#9835;</span>
+    <span class="decor decor-2">&#9834;</span>
+    <span class="decor decor-3">&#10022;</span>
+    <span class="decor decor-4">&#9835;</span>
+    <span class="decor decor-5">&#10022;</span>
+    <span class="decor decor-6">&#9834;</span>
+    <span class="decor decor-7">&#9835;</span>
+    <span class="decor decor-8">&#10022;</span>
+    <span class="decor decor-9">&#9834;</span>
+  </div>
+
+  <header class="site-header">
+    <p class="subtitle">&#127917; Czy to jeszcze się nie skończyło? Zaznacz!</p>
+    <h1 class="main-title">Bingo Zajęć Grupy The Rojbers</h1>
+    <p class="instructions">Stukaj w pola, gdy coś się zdarzy na zajęciach. Kliknij ponownie, aby odznaczyć. Pełna linia = wygrana!</p>
+  </header>
+
+  <main>
+    <!-- Plansza generowana przez JavaScript na podstawie tablicy BINGO_ITEMS -->
+    <section class="bingo-board" id="bingoBoard" aria-label="Plansza bingo 5 na 5"></section>
+
+    <div class="controls">
+      <button id="resetButton" class="reset-button" type="button">Resetuj Bingo</button>
+      <p id="progressLabel" class="progress-label">Zaznaczono: 0</p>
+    </div>
+  </main>
+
+  <!-- Ekran wygranej (ukryty domyślnie) -->
+  <div class="win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-label="Wygrana">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="win-card">
+      <div class="win-emoji">&#127881;</div>
+      <h2 class="win-title">BINGO!</h2>
+      <p class="win-text">Pełna linia ukończona — wygrana!&#127925;</p>
+      <div class="win-actions">
+        <button id="winContinueButton" class="win-button win-button-primary" type="button">Kontynuuj — spróbuj uzupełnić całą planszę</button>
+        <button id="winAgainButton" class="win-button win-button-secondary" type="button">Zagraj jeszcze raz</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Wyobraźnia Dance Crew &middot; The Rojbers &middot; Made with &#10022;</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
