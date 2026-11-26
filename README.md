@@ -36,9 +36,7 @@ Wystarczy otworzyć plik `index.html` w przeglądarce — nie ma backendu, build
 
 Repozytorium jest już podpięte pod GitHub Pages — strona działa pod adresem:
 
-```
-https://<twoja-nazwa>.github.io/<nazwa-repozytorium>/
-```
+**https://adrianstempien.github.io/bingo/**
 
 Aby włączyć Pages ręcznie (jeśli kiedyś wyłączysz): **Settings → Pages → Deploy from a branch → `main` / root**.
 
