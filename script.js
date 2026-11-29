@@ -53,7 +53,7 @@ const BINGO_ITEMS = [
   { text: "Pani Ola na zajęciach" },
   { text: "Random ah tik toki" },
   // Pole darmowe — zawsze trafia do środka planszy, nie jest losowane.
-  { text: "FREE SPACE", free: true }
+  { text: "DARMOWE POLE", free: true }
 ];
 
 // Ile pól trafia na planszę w jednej grze.
@@ -157,7 +157,7 @@ function createCell(index, item) {
 
   const check = document.createElement("span");
   check.className = "check";
-  check.textContent = item.free ? "FREE" : "✔";
+  check.textContent = "✔";
 
   const label = document.createElement("span");
   label.className = "cell-text";
