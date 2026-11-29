@@ -24,7 +24,7 @@ const BINGO_ITEMS = [
   { text: "Losowa zmiana choreografii" },
   { text: "Wypierdolenie wszystkiego, co zrobiłyśmy, i zaczęcie od nowa" },
   { text: "„Zatańczcie jeszcze raz, bo chcę zobaczyć”" },
-  { text: "NA SALE" },
+  { text: "NA SALE", free: true }, // zawsze pole darmowe — środek planszy
   { text: "„Mocniej musicie tam wejść”" },
   { text: "„RĘCĘ”" },
   { text: "„GŁOWA”" },
@@ -79,9 +79,24 @@ function shuffle(array) {
   return array;
 }
 
-// Losowanie planszy: BOARD_SIZE unikalnych pól z całej puli.
+// Losowanie planszy: z puli bez pól darmowych bierzemy
+// BOARD_SIZE - (liczba pól darmowych) pozycji, a pola darmowe
+// wstawiamy zawsze w środek (dla 5×5 to indeks 12).
 function dealBoard() {
-  return shuffle([...BINGO_ITEMS]).slice(0, BOARD_SIZE);
+  const freeItems = BINGO_ITEMS.filter((i) => i.free);
+  const normalItems = BINGO_ITEMS.filter((i) => !i.free);
+
+  const spots = BOARD_SIZE - freeItems.length;
+  const dealt = shuffle([...normalItems]).slice(0, spots);
+
+  // Rozstawiamy pola darmowe równomiernie — dla 1 pola to środek.
+  const board = [...dealt];
+  freeItems.forEach((item, k) => {
+    const pos = Math.floor(((k + 1) * (board.length + 1)) / (freeItems.length + 1));
+    board.splice(Math.min(pos, board.length), 0, item);
+  });
+
+  return board;
 }
 
 let boardItems = dealBoard();
