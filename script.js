@@ -24,7 +24,7 @@ const BINGO_ITEMS = [
   { text: "Losowa zmiana choreografii" },
   { text: "Wypierdolenie wszystkiego, co zrobiłyśmy, i zaczęcie od nowa" },
   { text: "„Zatańczcie jeszcze raz, bo chcę zobaczyć”" },
-  { text: "NA SALE", free: true }, // zawsze pole darmowe — środek planszy
+  { text: "NA SALE" },
   { text: "„Mocniej musicie tam wejść”" },
   { text: "„RĘCĘ”" },
   { text: "„GŁOWA”" },
@@ -51,7 +51,9 @@ const BINGO_ITEMS = [
   { text: "Buty zmienne" },
   { text: "„Przecież były filmiki”" },
   { text: "Pani Ola na zajęciach" },
-  { text: "Random ah tik toki" }
+  { text: "Random ah tik toki" },
+  // Pole darmowe — zawsze trafia do środka planszy, nie jest losowane.
+  { text: "FREE SPACE", free: true }
 ];
 
 // Ile pól trafia na planszę w jednej grze.
