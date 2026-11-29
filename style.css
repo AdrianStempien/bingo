@@ -212,18 +212,32 @@ main {
   text-decoration-color: rgba(255, 255, 255, 0.7);
 }
 
-/* Pole darmowe — wyróżnione na złoto-zielono */
+/* Pole darmowe — ciemna karta z neonowym gradientowym obramowaniem */
 .cell.free {
-  background: linear-gradient(145deg, rgba(255, 209, 102, 0.9), rgba(46, 204, 113, 0.65));
-  border-color: #ffd166;
-  color: #1c1030;
   cursor: default;
-  box-shadow: 0 0 22px rgba(255, 209, 102, 0.45);
+  opacity: 1;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(rgba(24, 10, 46, 0.95), rgba(24, 10, 46, 0.95)) padding-box,
+    linear-gradient(135deg, var(--pink), var(--purple), var(--blue), var(--pink)) border-box;
+  background-size: 300% 300%;
+  animation: freeBorder 4s ease infinite;
+  box-shadow: 0 0 24px rgba(255, 46, 166, 0.35), 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes freeBorder {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
 
 .cell.free .cell-text {
   font-weight: 800;
   text-decoration: none;
+  background: linear-gradient(90deg, #ff8ad4, #c77dff, #6fd6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.04em;
 }
 
 .cell.free .check {
