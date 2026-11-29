@@ -2,14 +2,13 @@
    Bingo Zajęć Grupy The Rojbers — logika aplikacji
    ------------------------------------------------------------
    EDYCJA:
-   - Pola bingo są zdefiniowane w tablicy BINGO_ITEMS poniżej.
-     Dodaj, usuń lub zmień wpisy — plansza odświeży się automatycznie.
-   - Każde pole to obiekt { text: "...", free: true/false }.
-     free: true = pole "DARMOWE" (predefiniowane jako zaznaczone,
-     nie można go odznaczyć — jak w klasycznym bingo).
-   - Plansza układa się w siatkę 5×5, wygrana = pełna linia
-     (wiersz, kolumna lub przekątna).
-   - Postęp zapisuje się w localStorage przeglądarki.
+   - Wszystkie możliwe pola są w tablicy BINGO_ITEMS poniżej.
+     Dodawaj, usuwaj i zmieniaj wpisy swobodnie.
+   - Każda gra losuje BOARD_SIZE pól z puli i tasuje je na planszy
+     (domyślnie 25 pól = klasyczne bingo 5×5).
+   - Postęp zapisuje się w localStorage po TEKSTACH pól,
+     więc przetrwa odświeżenie strony.
+   - Przycisk „Przelosuj planszę” losuje nową planszę i czyści postęp.
    ============================================================ */
 
 const BINGO_ITEMS = [
@@ -25,7 +24,7 @@ const BINGO_ITEMS = [
   { text: "Losowa zmiana choreografii" },
   { text: "Wypierdolenie wszystkiego, co zrobiłyśmy, i zaczęcie od nowa" },
   { text: "„Zatańczcie jeszcze raz, bo chcę zobaczyć”" },
-  { text: "NA SALE", free: true }, // pole darmowe (środek karty)
+  { text: "NA SALE" },
   { text: "„Mocniej musicie tam wejść”" },
   { text: "„RĘCĘ”" },
   { text: "„GŁOWA”" },
@@ -37,32 +36,67 @@ const BINGO_ITEMS = [
   { text: "„TRZYMAJCIE LINIE, KRZYWO JEST”" },
   { text: "„Te doły jakby wyczyścić, to by dobrze wyglądały”" },
   { text: "Sobek losowo przychodzi, wygląda, jakby się zastanawiał, nic nie mówi i wychodzi" },
-  { text: "Bliźniaczki wymyślają nowe ruchy, bo nie wiedzą, co dalej" }
+  { text: "Bliźniaczki wymyślają nowe ruchy, bo nie wiedzą, co dalej" },
+  { text: "Choreo turniejowe z Sobkiem" },
+  { text: "20 minut rozgrzewki" },
+  { text: "Dancehall" },
+  { text: "Sami robicie choreo" },
+  { text: "Freestyle" },
+  { text: "Deseczka" },
+  { text: "„FULL OUT”" },
+  { text: "„Nie bójcie się używać ciała”" },
+  { text: "Random wspomnienia trenera" },
+  { text: "Trener dumny z zajęć" },
+  { text: "Rozjebanie lustra" },
+  { text: "Buty zmienne" },
+  { text: "„Przecież były filmiki”" },
+  { text: "Pani Ola na zajęciach" },
+  { text: "Random ah tik toki" }
 ];
 
-// Klucz localStorage — zmień, jeśli chcesz „resetować” postęp starą wersją.
-const STORAGE_KEY = "rojbersBingoV2";
+// Ile pól trafia na planszę w jednej grze.
+// 25 = klasyczne bingo 5×5 z wykrywaniem linii.
+const BOARD_SIZE = 25;
+const GRID_SIZE = Math.round(Math.sqrt(BOARD_SIZE));
 
-// Rozmiar siatki: dla 25 pól to klasyczne 5×5.
-const GRID_SIZE = Math.round(Math.sqrt(BINGO_ITEMS.length));
-const isSquareGrid = GRID_SIZE * GRID_SIZE === BINGO_ITEMS.length;
+// Klucz localStorage — zmień, jeśli chcesz „resetować” postęp starą wersją.
+const STORAGE_KEY = "rojbersBingoV3";
 
 const board = document.getElementById("bingoBoard");
 const resetButton = document.getElementById("resetButton");
+const rerollButton = document.getElementById("rerollButton");
 const progressLabel = document.getElementById("progressLabel");
 const winOverlay = document.getElementById("winOverlay");
 const winAgainButton = document.getElementById("winAgainButton");
 const winContinueButton = document.getElementById("winContinueButton");
 
-// Ładujemy zapisane zaznaczenia (jeśli istnieją i pasują do liczby pól).
+// Tasowanie tablicy (Fisher–Yates).
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// Losowanie planszy: BOARD_SIZE unikalnych pól z całej puli.
+function dealBoard() {
+  return shuffle([...BINGO_ITEMS]).slice(0, BOARD_SIZE);
+}
+
+let boardItems = dealBoard();
+
+// Ładujemy zapisane zaznaczenia (teksty pól) — dotyczy tylko pól
+// obecnych na wylosowanej planszy.
 function loadCompleted() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (Array.isArray(saved)) {
-      // Tylko indeksy odpowiadające obecnym polom i nie-darmowym.
-      return new Set(
-        saved.filter((i) => Number.isInteger(i) && i >= 0 && i < BINGO_ITEMS.length && !BINGO_ITEMS[i].free)
+      const onBoard = new Set(boardItems.map((i) => i.text));
+      const valid = saved.filter(
+        (t) => typeof t === "string" && onBoard.has(t) && !boardItems.find((i) => i.text === t)?.free
       );
+      return new Set(valid);
     }
   } catch (e) {
     // Uszkodzony zapis — ignorujemy i zaczynamy od zera.
@@ -76,14 +110,15 @@ let hasWon = false;
 // aż do zresetowania planszy.
 let winsDisabled = false;
 
-// Zapisywanie stanu do localStorage.
+// Zapisywanie stanu do localStorage (jako teksty pól — odporne na tasowanie).
 function saveCompleted() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
 }
 
 // Czy pole jest wypełnione? (zaznaczone lub darmowe)
 function isFilled(index) {
-  return completed.has(index) || !!BINGO_ITEMS[index].free;
+  const item = boardItems[index];
+  return completed.has(item.text) || !!item.free;
 }
 
 // Tworzenie pojedynczej karty bingo.
@@ -99,8 +134,8 @@ function createCell(index, item) {
     cell.disabled = true;
     cell.setAttribute("aria-label", `${item.text} — pole darmowe`);
   } else {
-    cell.setAttribute("aria-pressed", completed.has(index) ? "true" : "false");
-    if (completed.has(index)) cell.classList.add("done");
+    cell.setAttribute("aria-pressed", completed.has(item.text) ? "true" : "false");
+    if (completed.has(item.text)) cell.classList.add("done");
   }
 
   const check = document.createElement("span");
@@ -117,14 +152,14 @@ function createCell(index, item) {
   if (!item.free) {
     cell.addEventListener("click", () => {
       // Odznaczenie = klika ponownie na zaznaczone pole.
-      if (completed.has(index)) {
-        completed.delete(index);
+      if (completed.has(item.text)) {
+        completed.delete(item.text);
       } else {
-        completed.add(index);
+        completed.add(item.text);
       }
       cell.classList.toggle("done");
       cell.classList.add("pop");
-      cell.setAttribute("aria-pressed", completed.has(index) ? "true" : "false");
+      cell.setAttribute("aria-pressed", completed.has(item.text) ? "true" : "false");
       setTimeout(() => cell.classList.remove("pop"), 320);
       saveCompleted();
       updateProgress();
@@ -135,14 +170,17 @@ function createCell(index, item) {
   return cell;
 }
 
-// Rysowanie planszy na podstawie tablicy BINGO_ITEMS.
-BINGO_ITEMS.forEach((item, index) => {
-  board.appendChild(createCell(index, item));
-});
+// Rysowanie planszy z aktualnie wylosowanych pól.
+function renderBoard() {
+  board.innerHTML = "";
+  boardItems.forEach((item, index) => {
+    board.appendChild(createCell(index, item));
+  });
+}
 
 // Sprawdzanie wygranej: pełna linia (wiersz, kolumna lub przekątna).
 function checkWin() {
-  if (hasWon || winsDisabled || !isSquareGrid) return;
+  if (hasWon || winsDisabled) return;
 
   const lines = [];
 
@@ -205,11 +243,12 @@ winAgainButton.addEventListener("click", () => {
 });
 
 function updateProgress() {
-  const total = BINGO_ITEMS.length - BINGO_ITEMS.filter((i) => i.free).length;
+  const total = boardItems.filter((i) => !i.free).length;
   progressLabel.textContent = `Zaznaczono: ${completed.size} / ${total}`;
 }
 
-// Reset — czyszczamy zaznaczenia i zapis (darmowe pole zostaje).
+// Reset — czyszczymy zaznaczenia i zapis (darmowe pole zostaje).
+// Plansza pozostaje ta sama.
 function resetGame() {
   completed.clear();
   document.querySelectorAll(".cell.done:not(.free)").forEach((cell) => {
@@ -223,12 +262,25 @@ function resetGame() {
   updateProgress();
 }
 
+// „Przelosuj planszę” — nowa losowa plansza i czysty postęp.
+rerollButton.addEventListener("click", () => {
+  boardItems = dealBoard();
+  completed = new Set();
+  hasWon = false;
+  winsDisabled = false;
+  localStorage.removeItem(STORAGE_KEY);
+  renderBoard();
+  hideWin();
+  updateProgress();
+});
+
 resetButton.addEventListener("click", resetGame);
 
+renderBoard();
 updateProgress();
 
 // Jeśli po załadowaniu strona już ma wygraną linię (np. zapisany postęp),
-p// pokażemy ekran wygranej po krótkiej chwili.
+// pokażemy ekran wygranej po krótkiej chwili.
 setTimeout(() => {
   if (completed.size > 0) checkWin();
 }, 400);

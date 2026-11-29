@@ -10,6 +10,8 @@ Interaktywna plansza bingo na zajęcia taneczne grupy **The Rojbers**. Idealna d
 4. **Pełna linia** (wiersz, kolumna lub przekątna) = **BINGO!** 🏆
 5. Po wygranej możesz kontynuować uzupełnianie planszy albo zagrać jeszcze raz.
 
+Plansza jest **losowa** — każda gra dobiera 25 pól z puli i tasuje je. Przycisk **„Przelosuj planszę”** losuje nową planszę i czyści postęp. Przycisk **„Resetuj Bingo”** zeruje zaznaczenia na tej samej planszy.
+
 Postęp zapisuje się automatycznie w przeglądarce (localStorage) — nie zniknie po odświeżeniu strony.
 
 ## Edycja pól
@@ -24,9 +26,8 @@ const BINGO_ITEMS = [
 ];
 ```
 
-- Dodawaj, usuwaj i zmieniaj wpisy swobodnie — układ planszy dostosuje się automatycznie.
-- `free: true` oznacza pole darmowe (domyślnie środek karty, nie można go odznaczyć).
-- Wygrana liczona jest dla siatki kwadratowej (np. 25 pól = 5×5).
+- Dodawaj, usuwaj i zmieniaj wpisy swobodnie — z puli losowane jest 25 pól na planszę.
+- `free: true` oznacza pole darmowe (predefiniowane jako zaznaczone, nie da się go odznaczyć) — obecnie nieużywane.
 
 ## Uruchomienie lokalnie
 
