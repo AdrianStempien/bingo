@@ -52,6 +52,17 @@ const BINGO_ITEMS = [
   { text: "„Przecież były filmiki”" },
   { text: "Pani Ola na zajęciach" },
   { text: "Random ah tik toki" },
+  { text: "Nieistniejące bity" },
+  { text: "„Ostatni raz” (jeszcze 3)" },
+  { text: "Random zmiana miejsc" },
+  { text: "„Tego nam nie ogarniecie”" },
+  { text: "„NIŻEJ”" },
+  { text: "„Idź otwórz drzwi, bo jest gorąco”" },
+  { text: "„Zachowujecie się jak dzieci”" },
+  { text: "„W ogóle nie ćwiczycie w domu”" },
+  { text: "Trening w weekend" },
+  { text: "Porównywanie do innej grupy" },
+  { text: "„Nie opieramy się o lustro”" },
   // Pole darmowe — zawsze trafia do środka planszy, nie jest losowane.
   { text: "DARMOWE POLE", free: true }
 ];
