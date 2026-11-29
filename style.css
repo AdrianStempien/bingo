@@ -122,43 +122,30 @@ main {
   padding: 0 1.25rem 2.5rem;
 }
 
-/* Kontener planszy — na małych ekranach przewija się w obu kierunkach */
-.board-scroll {
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 20px;
-  padding-bottom: 0.4rem; /* miejsce na pasek przewijania */
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 46, 166, 0.6) rgba(255, 255, 255, 0.08);
-}
-
-.board-scroll::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
-}
-
-.board-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 46, 166, 0.6);
-  border-radius: 999px;
-}
-
-.board-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-}
-
 .bingo-board {
   display: grid;
-  /* klasyczna plansza bingo 5×5 */
-  grid-template-columns: repeat(5, 1fr);
+  /* klasyczna plansza bingo 5×5 — komórki mają minimalną szerokość,
+     więc na wąskich ekranach plansza przewija się w poziomie
+     zamiast zgniatać pola */
+  grid-template-columns: repeat(5, minmax(148px, 1fr));
   gap: clamp(0.5rem, 1.4vw, 0.9rem);
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 auto;
+  overflow-x: auto;
+  padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple) rgba(255, 255, 255, 0.1);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Na bardzo wąskich ekranach nieco gęstsze karty */
+@media (max-width: 420px) {
+  .bingo-board { gap: 0.45rem; }
 }
 
 .cell {
   position: relative;
-  min-height: clamp(84px, 13vw, 112px);
+  min-height: clamp(96px, 15vw, 124px);
   padding: 0.7rem 0.55rem 0.6rem;
   display: flex;
   flex-direction: column;
@@ -489,31 +476,6 @@ main {
 }
 
 /* ---------- Małe ekrany ---------- */
-
-/* ---------- Telefony: przewijana plansza zamiast zgniatania ---------- */
-
-@media (max-width: 660px) {
-  /* plansza ma stały, wygodny do dotykania rozmiar komórek */
-  .bingo-board {
-    grid-template-columns: repeat(5, 128px);
-    gap: 10px;
-    width: max-content;
-    min-width: 100%;
-    margin: 0 auto;
-  }
-
-  .cell {
-    width: 128px;
-    min-height: 108px;
-    font-size: 0.82rem;
-  }
-
-  /* obszar planszy przewija się w poziomie i pionie */
-  .board-scroll {
-    max-height: 72vh;
-    padding: 0.4rem;
-  }
-}
 
 @media (max-width: 480px) {
   .site-header { padding-top: 2rem; }
