@@ -4,11 +4,11 @@
    EDYCJA:
    - Wszystkie możliwe pola są w tablicy BINGO_ITEMS poniżej.
      Dodawaj, usuwaj i zmieniaj wpisy swobodnie.
-   - Każda gra losuje BOARD_SIZE pól z puli i tasuje je na planszy
+   - Każda plansza losuje BOARD_SIZE pól z puli i tasuje je
      (domyślnie 25 pól = klasyczne bingo 5×5).
-   - Postęp zapisuje się w localStorage po TEKSTACH pól,
-     więc przetrwa odświeżenie strony.
-   - Przycisk „Przelosuj planszę” losuje nową planszę i czyści postęp.
+   - Plansza i postęp zapisują się w localStorage — po
+     odświeżeniu strony zostaje TA SAMA plansza.
+     Nową planszę losuje tylko przycisk „Przelosuj planszę”.
    ============================================================ */
 
 const BINGO_ITEMS = [
@@ -73,7 +73,10 @@ const BOARD_SIZE = 25;
 const GRID_SIZE = Math.round(Math.sqrt(BOARD_SIZE));
 
 // Klucz localStorage — zmień, jeśli chcesz „resetować” postęp starą wersją.
-const STORAGE_KEY = "rojbersBingoV3";
+const STORAGE_KEY = "rojbersBingoV4";
+
+// Teksty wszystkich pól darmowych (np. „DARMOWE POLE”).
+const FREE_TEXTS = new Set(BINGO_ITEMS.filter((i) => i.free).map((i) => i.text));
 
 const board = document.getElementById("bingoBoard");
 const resetButton = document.getElementById("resetButton");
@@ -103,44 +106,60 @@ function dealBoard() {
   const dealt = shuffle([...normalItems]).slice(0, spots);
 
   // Rozstawiamy pola darmowe równomiernie — dla 1 pola to środek.
-  const board = [...dealt];
+  const result = [...dealt];
   freeItems.forEach((item, k) => {
-    const pos = Math.floor(((k + 1) * (board.length + 1)) / (freeItems.length + 1));
-    board.splice(Math.min(pos, board.length), 0, item);
+    const pos = Math.floor(((k + 1) * (result.length + 1)) / (freeItems.length + 1));
+    result.splice(Math.min(pos, result.length), 0, item);
   });
 
-  return board;
+  return result;
 }
 
-let boardItems = dealBoard();
-
-// Ładujemy zapisane zaznaczenia (teksty pól) — dotyczy tylko pól
-// obecnych na wylosowanej planszy.
-function loadCompleted() {
+// Ładujemy zapisaną planszę i postęp z localStorage.
+// Zwraca null, jeśli zapis nie istnieje lub jest niezgodny.
+function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) {
+    if (
+      saved &&
+      Array.isArray(saved.board) &&
+      saved.board.length === BOARD_SIZE &&
+      saved.board.every((t) => typeof t === "string") &&
+      Array.isArray(saved.done)
+    ) {
+      const boardItems = saved.board.map((t) => ({ text: t, free: FREE_TEXTS.has(t) }));
       const onBoard = new Set(boardItems.map((i) => i.text));
-      const valid = saved.filter(
-        (t) => typeof t === "string" && onBoard.has(t) && !boardItems.find((i) => i.text === t)?.free
+      const done = new Set(
+        saved.done.filter((t) => typeof t === "string" && onBoard.has(t) && !FREE_TEXTS.has(t))
       );
-      return new Set(valid);
+      return { boardItems, done };
     }
   } catch (e) {
-    // Uszkodzony zapis — ignorujemy i zaczynamy od zera.
+    // Uszkodzony zapis — ignorujemy i losujemy nową planszę.
   }
-  return new Set();
+  return null;
 }
 
-let completed = loadCompleted();
+// Plansza: przywracamy zapisaną albo losujemy nową (pierwsza wizyta).
+const savedState = loadState();
+let boardItems = savedState ? savedState.boardItems : dealBoard();
+let completed = savedState ? savedState.done : new Set();
+
 let hasWon = false;
 // Po naciśnięciu „Kontynuuj” nie pokazujemy już ekranu wygranej
 // aż do zresetowania planszy.
 let winsDisabled = false;
 
-// Zapisywanie stanu do localStorage (jako teksty pól — odporne na tasowanie).
-function saveCompleted() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+// Zapisywanie planszy i postępu do localStorage
+// (teksty pól — odporne na kolejność i odświeżenie).
+function saveState() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      board: boardItems.map((i) => i.text),
+      done: [...completed]
+    })
+  );
 }
 
 // Czy pole jest wypełnione? (zaznaczone lub darmowe)
@@ -189,7 +208,7 @@ function createCell(index, item) {
       cell.classList.add("pop");
       cell.setAttribute("aria-pressed", completed.has(item.text) ? "true" : "false");
       setTimeout(() => cell.classList.remove("pop"), 320);
-      saveCompleted();
+      saveState();
       updateProgress();
       checkWin();
     });
@@ -275,8 +294,7 @@ function updateProgress() {
   progressLabel.textContent = `Zaznaczono: ${completed.size} / ${total}`;
 }
 
-// Reset — czyszczymy zaznaczenia i zapis (darmowe pole zostaje).
-// Plansza pozostaje ta sama.
+// Reset — czyszczymy zaznaczenia (plansza pozostaje ta sama).
 function resetGame() {
   completed.clear();
   document.querySelectorAll(".cell.done:not(.free)").forEach((cell) => {
@@ -285,8 +303,8 @@ function resetGame() {
   });
   hasWon = false;
   winsDisabled = false;
-  localStorage.removeItem(STORAGE_KEY);
   hideWin();
+  saveState();
   updateProgress();
 }
 
@@ -296,9 +314,9 @@ rerollButton.addEventListener("click", () => {
   completed = new Set();
   hasWon = false;
   winsDisabled = false;
-  localStorage.removeItem(STORAGE_KEY);
   renderBoard();
   hideWin();
+  saveState();
   updateProgress();
 });
 
