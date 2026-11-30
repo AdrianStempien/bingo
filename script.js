@@ -118,7 +118,11 @@ function dealBoard() {
 
 // Zapis planszy jako teksty pól, żeby odświeżenie strony nie losowało nowej.
 function saveBoard() {
-  localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardItems.map((i) => i.text)));
+  try {
+    localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardItems.map((i) => i.text)));
+  } catch (e) {
+    // Brak dostępu do localStorage — plansza działa, ale nie przetrwa odświeżenia.
+  }
 }
 
 // Wczytanie zapisanej planszy. Jeśli zapisu brak lub pola w BINGO_ITEMS
