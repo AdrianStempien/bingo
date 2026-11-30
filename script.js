@@ -8,6 +8,8 @@
      (domyślnie 25 pól = klasyczne bingo 5×5).
    - Postęp zapisuje się w localStorage po TEKSTACH pól,
      więc przetrwa odświeżenie strony.
+   - Wylosowana plansza też jest zapisywana w localStorage — odświeżenie
+     lub ponowne wejście na stronę pokazuje tę samą planszę.
    - Przycisk „Przelosuj planszę” losuje nową planszę i czyści postęp.
    ============================================================ */
 
@@ -74,6 +76,8 @@ const GRID_SIZE = Math.round(Math.sqrt(BOARD_SIZE));
 
 // Klucz localStorage — zmień, jeśli chcesz „resetować” postęp starą wersją.
 const STORAGE_KEY = "rojbersBingoV3";
+// Klucz localStorage dla wylosowanej planszy (lista tekstów pól).
+const BOARD_STORAGE_KEY = "rojbersBingoBoardV1";
 
 const board = document.getElementById("bingoBoard");
 const resetButton = document.getElementById("resetButton");
@@ -112,7 +116,31 @@ function dealBoard() {
   return board;
 }
 
-let boardItems = dealBoard();
+// Zapis planszy jako teksty pól, żeby odświeżenie strony nie losowało nowej.
+function saveBoard() {
+  localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardItems.map((i) => i.text)));
+}
+
+// Wczytanie zapisanej planszy. Jeśli zapisu brak lub pola w BINGO_ITEMS
+// zostały zmienione, zwracamy null i losujemy nową planszę.
+function loadBoard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOARD_STORAGE_KEY));
+    if (!Array.isArray(saved) || saved.length !== BOARD_SIZE) return null;
+    const byText = new Map(BINGO_ITEMS.map((i) => [i.text, i]));
+    const items = saved.map((t) => byText.get(t));
+    if (items.some((i) => !i) || new Set(saved).size !== saved.length) return null;
+    return items;
+  } catch (e) {
+    return null;
+  }
+}
+
+let boardItems = loadBoard();
+if (!boardItems) {
+  boardItems = dealBoard();
+  saveBoard();
+}
 
 // Ładujemy zapisane zaznaczenia (teksty pól) — dotyczy tylko pól
 // obecnych na wylosowanej planszy.
@@ -293,6 +321,7 @@ function resetGame() {
 // „Przelosuj planszę” — nowa losowa plansza i czysty postęp.
 rerollButton.addEventListener("click", () => {
   boardItems = dealBoard();
+  saveBoard();
   completed = new Set();
   hasWon = false;
   winsDisabled = false;

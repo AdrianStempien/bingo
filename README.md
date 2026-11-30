@@ -10,9 +10,9 @@ Interaktywna plansza bingo na zajęcia taneczne grupy **The Rojbers**. Idealna d
 4. **Pełna linia** (wiersz, kolumna lub przekątna) = **BINGO!** 🏆
 5. Po wygranej możesz kontynuować uzupełnianie planszy albo zagrać jeszcze raz.
 
-Plansza jest **losowa** — każda gra dobiera 25 pól z puli i tasuje je. Przycisk **„Przelosuj planszę”** losuje nową planszę i czyści postęp. Przycisk **„Resetuj Bingo”** zeruje zaznaczenia na tej samej planszy.
+Plansza jest **losowa** — przy pierwszym wejściu dobiera 25 pól z puli i tasuje je, a potem zostaje taka sama po odświeżeniu lub ponownym wejściu na stronę. Przycisk **„Przelosuj planszę”** losuje nową planszę i czyści postęp. Przycisk **„Resetuj Bingo”** zeruje zaznaczenia na tej samej planszy.
 
-Postęp zapisuje się automatycznie w przeglądarce (localStorage) — nie zniknie po odświeżeniu strony.
+Plansza i postęp zapisują się automatycznie w przeglądarce (localStorage) — nie znikną po odświeżeniu strony.
 
 ## Edycja pól
 
